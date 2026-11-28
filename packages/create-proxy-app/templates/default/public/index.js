@@ -83,7 +83,7 @@ function isWebUrl(value) {
 
 function formatSearchUrl(query) {
 	const template =
-		searchEngine.value || "https://www.google.com/search?q=%s";
+		searchEngine.value || "https://duckduckgo.com/?q=%s";
 	return template.replace("%s", encodeURIComponent(query));
 }
 
