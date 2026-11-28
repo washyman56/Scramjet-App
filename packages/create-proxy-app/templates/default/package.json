@@ -15,10 +15,5 @@
 		"@mercuryworkshop/epoxy-transport": "^3.0.1",
 		"@mercuryworkshop/proxy-bootstrap": "*",
 		"express": "^4.21.2"
-	},
-	"devDependencies": {
-		"@mercuryworkshop/scramjet-utils": "*",
-		"@mercuryworkshop/scramjet-controller": "*",
-		"@mercuryworkshop/scramjet": "*"
 	}
 }

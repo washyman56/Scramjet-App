@@ -45,7 +45,6 @@ resetButton.addEventListener("click", () => {
 async function init() {
 	controller = await initBootstrap();
 
-	const cachePlugin = new $scramjetUtils.HttpCachePlugin();
 	const urlWatcher = new $scramjetUtils.UrlWatcherPlugin((url) => {
 		frameUrl.textContent = url;
 	});
@@ -54,7 +53,8 @@ async function init() {
 	);
 
 	frame = controller.createFrame(frameElement, {
-		plugins: [cachePlugin, urlWatcher, catchEscapedLinks],
+		// shortcut: HttpCachePlugin throws on scramjet 2.1.0 (it no longer exports BareResponse), add it back once scramjet-utils is republished against it
+		plugins: [urlWatcher, catchEscapedLinks],
 	});
 }
 

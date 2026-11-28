@@ -9,17 +9,6 @@ body {
 	min-height: 100vh;
 }
 
-.flex-center {
-	display: flex;
-	justify-content: center;
-}
-
-.header-center {
-	align-items: center;
-	flex-direction: column;
-	margin-top: 10%;
-}
-
 .left-margin {
 	margin: 0px 16px;
 }
@@ -53,15 +42,6 @@ body {
 	font-family: "Courier New", Courier, monospace;
 }
 
-.logo {
-	height: 25vh;
-}
-
-.logo-wrapper .text {
-	font-size: 75px;
-	color: #fff;
-}
-
 .logo-wrapper h1 {
 	color: white;
 }
@@ -75,33 +55,11 @@ footer {
 	margin-bottom: 20px;
 }
 
-footer > div {
-	display: flex;
-	justify-content: left;
-	align-items: center;
-	flex-wrap: wrap;
-	margin-bottom: 15px;
-}
-
-footer a,
 footer span {
 	margin: 0 15px;
 	text-decoration: none;
 	color: #fff;
 	font-size: 15px;
-}
-
-footer a {
-	cursor: pointer;
-}
-
-footer a:hover {
-	text-decoration: underline;
-}
-
-.desc p {
-	width: 560px;
-	color: rgba(253, 253, 253, 0.514);
 }
 
 #sj-address {
@@ -222,10 +180,7 @@ footer a:hover {
 :root {
 	color-scheme: dark;
 	--bg-primary: #040507;
-	--bg-card: rgba(16, 18, 24, 0.65);
-	--bg-card-hover: rgba(26, 29, 38, 0.85);
 	--border-color: rgba(255, 255, 255, 0.08);
-	--border-hover: rgba(255, 255, 255, 0.18);
 	--text-main: #f8fafc;
 	--text-muted: #9ba1af;
 	--text-dim: #646a78;
@@ -594,16 +549,10 @@ body::before {
 	font-size: 12px;
 }
 
-.home-shell footer a,
 .home-shell footer span {
 	margin: 0;
 	color: var(--text-muted);
 	font-size: 12px;
-}
-
-.home-shell footer a:hover {
-	color: #fff;
-	text-decoration: none;
 }
 
 .footer-copy {
