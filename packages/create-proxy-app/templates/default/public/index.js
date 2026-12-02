@@ -11,8 +11,9 @@ const error = document.getElementById("sj-error");
 const errorCode = document.getElementById("sj-error-code");
 
 const SEARCH_ENGINES = new Set([
-	"https://www.google.com/search?q=%s",
 	"https://duckduckgo.com/?q=%s",
+	"https://html.duckduckgo.com/html/?q=%s",
+	"https://www.google.com/search?q=%s",
 ]);
 
 try {
@@ -29,6 +30,7 @@ try {
 
 let controller;
 let frame;
+let initPromise;
 
 backButton.addEventListener("click", () => frame?.back());
 forwardButton.addEventListener("click", () => frame?.forward());
@@ -42,20 +44,24 @@ resetButton.addEventListener("click", () => {
 	address.focus();
 });
 
-async function init() {
-	controller = await initBootstrap();
+function init() {
+	// Warm up while the user is still on the home page: this downloads ~2.5 MB
+	// (scramjet, controller, utils, epoxy) and registers the service worker.
+	return (initPromise ??= (async () => {
+		controller = await initBootstrap();
 
-	const urlWatcher = new $scramjetUtils.UrlWatcherPlugin((url) => {
-		frameUrl.textContent = url;
-	});
-	const catchEscapedLinks = new $scramjetUtils.CatchEscapedLinksPlugin(
-		(url) => new URL(`/?goto=${encodeURIComponent(url.href)}`, location.origin)
-	);
+		const urlWatcher = new $scramjetUtils.UrlWatcherPlugin((url) => {
+			frameUrl.textContent = url;
+		});
+		const catchEscapedLinks = new $scramjetUtils.CatchEscapedLinksPlugin(
+			(url) => new URL(`/?goto=${encodeURIComponent(url.href)}`, location.origin)
+		);
 
-	frame = controller.createFrame(frameElement, {
-		// shortcut: HttpCachePlugin throws on scramjet 2.1.0 (it no longer exports BareResponse), add it back once scramjet-utils is republished against it
-		plugins: [urlWatcher, catchEscapedLinks],
-	});
+		frame = controller.createFrame(frameElement, {
+			// shortcut: HttpCachePlugin throws on scramjet 2.1.0 (it no longer exports BareResponse), add it back once scramjet-utils is republished against it
+			plugins: [urlWatcher, catchEscapedLinks],
+		});
+	})());
 }
 
 function showErrorScreen(message, details) {
@@ -121,3 +127,6 @@ if (goto) {
 	address.value = goto;
 	navigate(goto).catch((error) => showErrorScreen(error.message, error.stack));
 }
+
+// Warm up in the background so the first search does not wait for the bootstrap.
+init().catch(() => {});
