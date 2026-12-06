@@ -15,6 +15,21 @@ const SEARCH_ENGINES = new Set([
 	"https://www.bing.com/search?q=%s",
 ]);
 
+// Keep target="_blank" links inside the proxy frame. A new tab starts without
+// the proxy service worker, so it cannot render the proxied URL.
+frameElement.addEventListener("load", () => {
+	const frameDocument = frameElement.contentDocument;
+	if (!frameDocument) return;
+	frameDocument.addEventListener(
+		"click",
+		(event) => {
+			const anchor = event.target?.closest?.("a[target]");
+			if (anchor?.target === "_blank") anchor.target = "_self";
+		},
+		true
+	);
+});
+
 try {
 	const savedSearchEngine = localStorage.getItem("sj-search-engine");
 	if (SEARCH_ENGINES.has(savedSearchEngine)) {
