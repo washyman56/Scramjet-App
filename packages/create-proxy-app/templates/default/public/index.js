@@ -11,9 +11,8 @@ const error = document.getElementById("sj-error");
 const errorCode = document.getElementById("sj-error-code");
 
 const SEARCH_ENGINES = new Set([
-	"https://duckduckgo.com/?q=%s",
-	"https://html.duckduckgo.com/html/?q=%s",
 	"https://www.google.com/search?q=%s",
+	"https://www.bing.com/search?q=%s",
 ]);
 
 try {
@@ -89,7 +88,7 @@ function isWebUrl(value) {
 
 function formatSearchUrl(query) {
 	const template =
-		searchEngine.value || "https://duckduckgo.com/?q=%s";
+		searchEngine.value || "https://www.bing.com/search?q=%s";
 	return template.replace("%s", encodeURIComponent(query));
 }
 

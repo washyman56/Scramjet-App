@@ -109,20 +109,20 @@ test("proxy template reset button restores the home page", async (t) => {
 	t.is(template.elements.get("sj-error").textContent, "");
 });
 
-test("proxy template supports and saves DuckDuckGo as a search engine", async (t) => {
+test("proxy template supports and saves Bing as a search engine", async (t) => {
 	const template = loadTemplate();
 	template.elements.get("sj-search-engine").value =
-		"https://duckduckgo.com/?q=%s";
+		"https://www.bing.com/search?q=%s";
 	template.listeners.get("sj-search-engine:change")();
 
 	await submit(template, "cats & dogs");
 
 	t.deepEqual(template.destinations, [
-		"https://duckduckgo.com/?q=cats%20%26%20dogs",
+		"https://www.bing.com/search?q=cats%20%26%20dogs",
 	]);
 	t.is(
 		template.storage.get("sj-search-engine"),
-		"https://duckduckgo.com/?q=%s"
+		"https://www.bing.com/search?q=%s"
 	);
 });
 
@@ -135,11 +135,11 @@ test("proxy template displays a navigation error instead of hiding it", async (t
 	t.is(template.elements.get("sj-frame-wrapper").style.display, "none");
 });
 
-test("proxy template offers Google and DuckDuckGo search endpoints", (t) => {
+test("proxy template offers Google and Bing search endpoints", (t) => {
 	const html = readFileSync(HTML_PATH, "utf8");
 
 	t.regex(html, /value="https:\/\/www\.google\.com\/search\?q=%s"/);
-	t.regex(html, /value="https:\/\/duckduckgo\.com\/\?q=%s"/);
+	t.regex(html, /value="https:\/\/www\.bing\.com\/search\?q=%s"/);
 });
 
 test("proxy template keeps its browser frame above the home page", (t) => {
