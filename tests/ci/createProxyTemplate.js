@@ -8,25 +8,57 @@ const CSS_PATH = "packages/create-proxy-app/templates/default/public/index.css";
 
 function loadTemplate({ navigationError, storage = new Map() } = {}) {
 	const listeners = new Map();
-	const elements = new Map(
-		["sj-form", "sj-address", "sj-search-engine", "sj-frame-wrapper", "sj-frame", "sj-frame-url", "sj-back", "sj-forward", "sj-reset", "sj-error", "sj-error-code"].map(
-			(id) => [
-				id,
-				{
-					style: {},
-					textContent: "",
-					value:
-						id === "sj-search-engine"
-							? "https://www.google.com/search?q=%s"
-							: "",
-					addEventListener(type, handler) {
-						listeners.set(`${id}:${type}`, handler);
-					},
-					focus() {},
+	const created = [];
+	const html = readFileSync(HTML_PATH, "utf8");
+	const engineOptions = [
+		...html.matchAll(/<option value="([^"]+)">([^<]+)<\/option>/g),
+	].map(([, value, name]) => ({ value, textContent: name }));
+
+	function makeElement(id) {
+		return {
+			style: {},
+			dataset: {},
+			handlers: {},
+			textContent: "",
+			value: "",
+			options: [],
+			classList: {
+				classes: new Set(),
+				toggle(name, on) {
+					if (on) this.classes.add(name);
+					else this.classes.delete(name);
 				},
-			]
+				contains(name) {
+					return this.classes.has(name);
+				},
+			},
+			addEventListener(type, handler) {
+				this.handlers[type] = handler;
+				listeners.set(`${id}:${type}`, handler);
+			},
+			setAttribute(name, value) {
+				this[name] = value;
+			},
+			append(...children) {
+				this.children = [...(this.children ?? []), ...children];
+			},
+			replaceChildren(...children) {
+				this.children = children;
+			},
+			contains() {
+				return true;
+			},
+			focus() {},
+		};
+	}
+
+	const elements = new Map(
+		["sj-form", "sj-address", "sj-search-engine", "sj-engine-picker", "sj-engine-trigger", "sj-engine-menu", "sj-engine-glyph", "sj-engine-name", "sj-frame-wrapper", "sj-frame", "sj-frame-url", "sj-back", "sj-forward", "sj-reset", "sj-error", "sj-error-code"].map(
+			(id) => [id, makeElement(id)]
 		)
 	);
+	elements.get("sj-search-engine").value = "https://www.google.com/search?q=%s";
+	elements.get("sj-search-engine").options = engineOptions;
 	const destinations = [];
 	const navigationActions = [];
 	const frame = {
@@ -46,7 +78,16 @@ function loadTemplate({ navigationError, storage = new Map() } = {}) {
 			getItem: (key) => storage.get(key) ?? null,
 			setItem: (key, value) => storage.set(key, value),
 		},
-		document: { getElementById: (id) => elements.get(id) },
+		document: {
+			getElementById: (id) => elements.get(id),
+			createElement: () => {
+				const element = makeElement(`created-${created.length}`);
+				created.push(element);
+				return element;
+			},
+			createElementNS: () => makeElement(`created-${created.length}`),
+			addEventListener() {},
+		},
 		initBootstrap: async () => ({ createFrame: () => frame }),
 		$scramjetUtils: {
 			HttpCachePlugin: class {},
@@ -56,7 +97,7 @@ function loadTemplate({ navigationError, storage = new Map() } = {}) {
 	};
 
 	vm.runInNewContext(readFileSync(SCRIPT_PATH, "utf8"), context);
-	return { elements, listeners, destinations, navigationActions, storage };
+	return { elements, listeners, created, destinations, navigationActions, storage };
 }
 
 async function submit(template, value) {
@@ -135,11 +176,33 @@ test("proxy template displays a navigation error instead of hiding it", async (t
 	t.is(template.elements.get("sj-frame-wrapper").style.display, "none");
 });
 
-test("proxy template offers Google and Bing search endpoints", (t) => {
+test("proxy template offers Google, Bing, and DuckDuckGo search endpoints", (t) => {
 	const html = readFileSync(HTML_PATH, "utf8");
 
 	t.regex(html, /value="https:\/\/www\.google\.com\/search\?q=%s"/);
 	t.regex(html, /value="https:\/\/www\.bing\.com\/search\?q=%s"/);
+	t.regex(html, /value="https:\/\/duckduckgo\.com\/\?q=%s"/);
+});
+
+test("proxy template switches search engines from the picker menu", async (t) => {
+	const template = loadTemplate();
+	const duckDuckGo = template.created.find(
+		(element) => element.dataset.value === "https://duckduckgo.com/?q=%s"
+	);
+
+	template.listeners.get("sj-engine-trigger:click")();
+	duckDuckGo.handlers.click();
+
+	await submit(template, "cats & dogs");
+
+	t.deepEqual(template.destinations, [
+		"https://duckduckgo.com/?q=cats%20%26%20dogs",
+	]);
+	t.is(
+		template.storage.get("sj-search-engine"),
+		"https://duckduckgo.com/?q=%s"
+	);
+	t.is(template.elements.get("sj-engine-name").textContent, "DuckDuckGo");
 });
 
 test("proxy template keeps its browser frame above the home page", (t) => {

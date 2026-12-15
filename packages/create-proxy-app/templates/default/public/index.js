@@ -13,6 +13,7 @@ const errorCode = document.getElementById("sj-error-code");
 const SEARCH_ENGINES = new Set([
 	"https://www.google.com/search?q=%s",
 	"https://www.bing.com/search?q=%s",
+	"https://duckduckgo.com/?q=%s",
 ]);
 
 // Keep target="_blank" links inside the proxy frame. A new tab starts without
@@ -35,12 +36,105 @@ try {
 	if (SEARCH_ENGINES.has(savedSearchEngine)) {
 		searchEngine.value = savedSearchEngine;
 	}
-	searchEngine.addEventListener("change", () => {
-		localStorage.setItem("sj-search-engine", searchEngine.value);
-	});
 } catch {
 	// Browsing still works when storage is unavailable or disabled.
 }
+
+const enginePicker = document.getElementById("sj-engine-picker");
+const engineTrigger = document.getElementById("sj-engine-trigger");
+const engineMenu = document.getElementById("sj-engine-menu");
+const engineGlyph = document.getElementById("sj-engine-glyph");
+const engineName = document.getElementById("sj-engine-name");
+
+const SVG_NS = "http://www.w3.org/2000/svg";
+const ENGINE_LOGOS = {
+	"https://www.google.com/search?q=%s": "engine-logo-google",
+	"https://www.bing.com/search?q=%s": "engine-logo-bing",
+	"https://duckduckgo.com/?q=%s": "engine-logo-duckduckgo",
+};
+
+const engineButtons = [];
+
+function engineOption(value) {
+	return [...searchEngine.options].find((option) => option.value === value);
+}
+
+function engineLogo(value) {
+	const logo = document.createElementNS(SVG_NS, "svg");
+	logo.setAttribute("class", "engine-logo");
+	logo.setAttribute("aria-hidden", "true");
+	const use = document.createElementNS(SVG_NS, "use");
+	use.setAttribute("href", `#${ENGINE_LOGOS[value] ?? ""}`);
+	logo.append(use);
+	return logo;
+}
+
+function saveEngine() {
+	try {
+		localStorage.setItem("sj-search-engine", searchEngine.value);
+	} catch {
+		// Browsing still works when storage is unavailable or disabled.
+	}
+}
+
+function syncEnginePicker() {
+	const name = engineOption(searchEngine.value)?.textContent.trim() ?? "";
+	engineName.textContent = name;
+	engineGlyph.replaceChildren(engineLogo(searchEngine.value));
+	for (const button of engineButtons) {
+		button.setAttribute(
+			"aria-selected",
+			String(button.dataset.value === searchEngine.value)
+		);
+	}
+}
+
+function setEnginePickerOpen(open) {
+	enginePicker.classList.toggle("open", open);
+	engineTrigger.setAttribute("aria-expanded", String(open));
+}
+
+for (const option of searchEngine.options) {
+	const button = document.createElement("button");
+	button.type = "button";
+	button.className = "engine-option";
+	button.dataset.value = option.value;
+	button.setAttribute("role", "option");
+
+	const label = document.createElement("span");
+	label.textContent = option.textContent.trim();
+
+	button.append(engineLogo(option.value), label);
+	button.addEventListener("click", () => {
+		searchEngine.value = option.value;
+		saveEngine();
+		syncEnginePicker();
+		setEnginePickerOpen(false);
+		engineTrigger.focus();
+	});
+
+	engineButtons.push(button);
+	engineMenu.append(button);
+}
+
+engineTrigger.addEventListener("click", () => {
+	setEnginePickerOpen(!enginePicker.classList.contains("open"));
+});
+
+enginePicker.addEventListener("keydown", (event) => {
+	if (event.key === "Escape") setEnginePickerOpen(false);
+});
+
+document.addEventListener("click", (event) => {
+	if (!enginePicker.contains(event.target)) setEnginePickerOpen(false);
+});
+
+searchEngine.addEventListener("change", () => {
+	saveEngine();
+	syncEnginePicker();
+});
+
+syncEnginePicker();
 
 let controller;
 let frame;
