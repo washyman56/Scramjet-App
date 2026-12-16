@@ -328,15 +328,6 @@ body::before {
 	text-align: center;
 }
 
-.eyebrow {
-	margin: 0 0 12px;
-	color: #8b92a2;
-	font-size: 0.95rem;
-	font-weight: 500;
-	letter-spacing: 0.01em;
-	text-transform: lowercase;
-}
-
 .hero h2 {
 	margin: 0 0 26px;
 	font-family: "Plus Jakarta Sans", "Outfit", sans-serif;
