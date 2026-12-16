@@ -189,6 +189,7 @@ footer span {
 body {
 	font-family: "Plus Jakarta Sans", Arial, sans-serif;
 	min-width: 320px;
+	overflow-x: hidden;
 	background: var(--bg-primary);
 	color: var(--text-main);
 }
@@ -246,12 +247,20 @@ body::before {
 }
 
 .site-header {
+	position: sticky;
+	top: 0;
+	z-index: 50;
 	display: flex;
 	align-items: center;
 	gap: 12px;
 	justify-content: space-between;
-	padding: 15px 0;
+	height: 64px;
+	margin: 0 calc(50% - 50vw);
+	padding: 0 28px;
 	border-bottom: 1px solid var(--border-color);
+	background: rgba(4, 5, 8, 0.65);
+	backdrop-filter: blur(24px) saturate(160%);
+	-webkit-backdrop-filter: blur(24px) saturate(160%);
 }
 
 .brand {
@@ -263,28 +272,30 @@ body::before {
 .brand-mark {
 	display: grid;
 	place-items: center;
-	width: 34px;
-	height: 34px;
-	border-radius: 10px;
+	width: 30px;
+	height: 30px;
+	border-radius: 9px;
 	background: #fff;
 	color: var(--bg-primary);
 	font-family: "Outfit", sans-serif;
 	font-size: 1.05rem;
-	font-weight: 800;
-	box-shadow: 0 0 18px rgba(255, 255, 255, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+	font-weight: 600;
+	line-height: 1;
+	text-transform: lowercase;
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
 	transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .brand:hover .brand-mark {
 	transform: scale(1.08);
-	box-shadow: 0 0 26px rgba(255, 255, 255, 0.35);
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.4);
 }
 
 .site-header h1 {
 	margin: 0;
 	font-family: "Outfit", sans-serif;
-	font-size: 1.05rem;
-	font-weight: 800;
+	font-size: 1.25rem;
+	font-weight: 600;
 	letter-spacing: -0.03em;
 	color: #fff;
 }
@@ -318,22 +329,22 @@ body::before {
 }
 
 .eyebrow {
-	margin: 0 0 14px;
+	margin: 0 0 12px;
 	color: #8b92a2;
-	font-size: 12px;
+	font-size: 0.95rem;
 	font-weight: 500;
-	letter-spacing: 0.1em;
-	text-transform: uppercase;
+	letter-spacing: 0.01em;
+	text-transform: lowercase;
 }
 
 .hero h2 {
 	margin: 0 0 26px;
-	font-size: clamp(3.2rem, 8.5vw, 5.4rem);
-	font-weight: 800;
+	font-family: "Plus Jakarta Sans", "Outfit", sans-serif;
+	font-size: clamp(3.6rem, 8.5vw, 5.6rem);
+	font-weight: 600;
 	line-height: 1.05;
 	letter-spacing: -0.045em;
 	color: #fff;
-	text-shadow: 0 0 50px rgba(255, 255, 255, 0.14);
 }
 
 .hero-copy {
@@ -348,6 +359,9 @@ body::before {
 	display: flex;
 	align-items: center;
 	gap: 10px;
+	width: 100%;
+	max-width: 620px;
+	margin: 0 auto;
 	padding: 6px 8px 6px 22px;
 	border: 1px solid rgba(255, 255, 255, 0.12);
 	border-radius: 999px;
@@ -541,7 +555,9 @@ body::before {
 	outline: 0;
 	background: transparent;
 	color: #fff;
-	font-size: 15px;
+	font-size: 0.98rem;
+	font-weight: 400;
+	letter-spacing: -0.01em;
 }
 
 #sj-address:focus {
@@ -554,28 +570,32 @@ body::before {
 }
 
 .search-form > button {
-	min-width: 62px;
-	height: 44px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 44px;
+	min-width: 44px;
+	height: 40px;
 	border: 0;
 	border-radius: 12px;
 	background: #fff;
 	color: var(--bg-primary);
 	cursor: pointer;
-	font: inherit;
-	font-size: 14px;
-	font-weight: 700;
 	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-	transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
+	transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.search-form > button svg {
+	width: 18px;
+	height: 18px;
 }
 
 .search-form > button:hover {
-	transform: scale(1.05);
-	filter: brightness(1.08);
-	box-shadow: 0 4px 16px rgba(255, 255, 255, 0.3);
+	background: #e2e8f0;
 }
 
 .search-form > button:active {
-	transform: scale(0.96);
+	transform: scale(0.98);
 }
 
 .search-note {
@@ -620,49 +640,91 @@ body::before {
 
 .feature-row {
 	display: grid;
-	grid-template-columns: repeat(3, 1fr);
-	gap: 12px;
-	margin-top: 40px;
+	grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+	gap: 16px;
+	width: 100%;
+	max-width: 840px;
+	margin: 52px auto 0;
 }
 
 .feature-card {
-	padding: 16px 18px;
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	padding: 20px 24px;
 	border: 1px solid rgba(255, 255, 255, 0.07);
 	border-radius: 16px;
 	background: rgba(15, 17, 24, 0.55);
 	backdrop-filter: blur(16px);
 	-webkit-backdrop-filter: blur(16px);
 	color: var(--text-muted);
-	font-size: 0.8rem;
-	font-weight: 600;
-	transition: transform 0.25s ease, background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+	text-align: left;
+	transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .feature-card:hover {
 	transform: translateY(-4px);
 	background: rgba(22, 25, 36, 0.75);
 	border-color: rgba(255, 255, 255, 0.2);
-	box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.7), 0 0 20px rgba(255, 255, 255, 0.04);
+	box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.7);
 }
 
-.feature-card span {
-	display: inline-grid;
-	place-items: center;
-	width: 28px;
-	height: 28px;
-	margin-right: 8px;
-	vertical-align: middle;
-	border: 1px solid var(--border-color);
-	border-radius: 9px;
+.feature-icon {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 44px;
+	height: 44px;
+	flex-shrink: 0;
+	border: 1px solid rgba(255, 255, 255, 0.08);
+	border-radius: 12px;
 	background: rgba(255, 255, 255, 0.05);
-	color: #cbd5e1;
-	font-size: 14px;
-	transition: background 0.2s ease, border-color 0.2s ease;
+	color: var(--text-muted);
+	transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease, color 0.2s ease;
 }
 
-.feature-card:hover span {
+.feature-icon svg {
+	width: 18px;
+	height: 18px;
+}
+
+.feature-card:hover .feature-icon {
 	background: rgba(255, 255, 255, 0.09);
-	border-color: rgba(255, 255, 255, 0.18);
+	color: var(--text-main);
+	transform: scale(1.06);
+}
+
+.feature-text {
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+	flex: 1;
+	min-width: 0;
+}
+
+.feature-title {
+	font-family: "Outfit", sans-serif;
+	font-size: 1.05rem;
+	font-weight: 600;
+	letter-spacing: -0.01em;
+	color: #fff;
+}
+
+.feature-desc {
+	font-size: 0.8rem;
+	line-height: 1.4;
+	color: var(--text-muted);
+}
+
+.feature-arrow {
+	font-size: 1.1rem;
+	color: #666c7b;
+	transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s ease;
+}
+
+.feature-card:hover .feature-arrow {
+	color: #fff;
+	transform: translateX(4px);
 }
 
 .home-shell footer {
@@ -715,6 +777,10 @@ body::before {
 		width: min(100% - 28px, 1060px);
 	}
 
+	.site-header {
+		padding: 0 14px;
+	}
+
 	.hero {
 		padding: 44px 0 78px;
 	}
@@ -725,7 +791,8 @@ body::before {
 	}
 
 	.search-form > button {
-		min-width: 52px;
+		width: 40px;
+		min-width: 40px;
 	}
 
 	.engine-name {
